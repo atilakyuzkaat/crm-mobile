@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0d1b2a">
+    <title>UroHealth CRM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e88e5;
+            --primary-dark: #1565c0;
+            --secondary: #00897b;
+            --accent: #43a047;
+            --warning: #fb8c00;
+            --danger: #e53935;
+            --purple: #7b1fa2;
+            --pink: #d81b60;
+            --dark: #0d1b2a;
+            --darker: #051014;
+            --sidebar: #0d1b2a;
+            --card: #1b2838;
+            --card-hover: #243447;
+            --border: #2d4a5e;
+            --text: #eceff1;
+            --text-muted: #90a4ae;
+            --whatsapp: #25d366;
+            --bg: #051014;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+        
+        [data-theme="light"] {
+            --dark: #f8fafc;
+            --darker: #f1f5f9;
+            --sidebar: #ffffff;
+            --card: #ffffff;
+            --card-hover: #f1f5f9;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --bg: #f1f5f9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { height: 100%; }
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            min-height: 100%; 
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            z-index: 200;
+            padding: 0 1rem;
+            padding-top: var(--safe-top);
+        }
+        .mobile-header-inner {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .hamburger {
+            width: 44px;
+            height: 44px;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+        }
+        .hamburger:active { background: var(--card); }
+        .mobile-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .mobile-logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: white;
+        }
+        .mobile-logo-text {
+            font-weight: 800;
+            font-size: 1rem;
+        }
+        .mobile-logo-text span { color: var(--secondary); }
+        .mobile-actions {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        /* Sidebar Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 250;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+        }
+        .logo-text { font-weight: 800; font-size: 1.1rem; }
+        .logo-text span { color: var(--secondary); }
+        
+        .sidebar-nav { padding: 0.5rem; flex: 1; overflow-y: auto; }
+        .nav-section { margin-bottom: 0.75rem; }
+        .nav-section-title {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            padding: 0.5rem 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.85rem;
+            margin-bottom: 2px;
+            min-height: 44px; /* Touch target */
+        }
+        .nav-item:hover, .nav-item:active { background: var(--card); color: var(--text); }
+        .nav-item.active { background: rgba(30,136,229,0.15); color: var(--primary); font-weight: 600; }
+        .nav-item i { width: 1.25rem; text-align: center; font-size: 0.9rem; }
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--primary);
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 100px;
+            font-weight: 600;
+        }
+        .nav-item .badge.danger { background: var(--danger); }
+        .nav-item .badge.warning { background: var(--warning); }
+        .nav-item .badge.accent { background: var(--accent); }
+        .nav-item .badge.whatsapp { background: var(--whatsapp); }
+
+        .sidebar-footer {
+            padding: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem;
+            background: var(--card);
+            border-radius: 0.5rem;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: white;
+        }
+        .user-name { font-weight: 600; font-size: 0.8rem; }
+        .user-role { font-size: 0.65rem; color: var(--text-muted); }
+
+        /* Main */
+        .main {
+            margin-left: 280px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .topbar {
+            background: var(--dark);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .topbar-title { font-size: 1rem; font-weight: 700; }
+        .topbar-right { display: flex; align-items: center; gap: 0.5rem; }
+        .topbar-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            position: relative;
+        }
+        .topbar-btn:active { background: var(--card-hover); }
+        .topbar-btn .dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        .content {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        /* Components */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .card:last-child { margin-bottom: 0; }
+        .card-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .card-title { font-weight: 600; font-size: 0.9rem; }
+        .card-body { padding: 1rem; }
+
+        .btn {
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            border: none;
+            min-height: 44px;
+            transition: all 0.15s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:active { background: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.75rem; min-height: 36px; }
+        .btn-whatsapp { background: var(--whatsapp); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            position: relative;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 0.75rem 0.75rem 0 0;
+        }
+        .stat-card:nth-child(1)::before { background: var(--primary); }
+        .stat-card:nth-child(2)::before { background: var(--secondary); }
+        .stat-card:nth-child(3)::before { background: var(--warning); }
+        .stat-card:nth-child(4)::before { background: var(--accent); }
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card:nth-child(1) .stat-icon { background: rgba(30,136,229,0.15); color: var(--primary); }
+        .stat-card:nth-child(2) .stat-icon { background: rgba(0,137,123,0.15); color: var(--secondary); }
+        .stat-card:nth-child(3) .stat-icon { background: rgba(251,140,0,0.15); color: var(--warning); }
+        .stat-card:nth-child(4) .stat-icon { background: rgba(67,160,71,0.15); color: var(--accent); }
+        .stat-value { font-size: 1.5rem; font-weight: 800; }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); }
+        .stat-change {
+            font-size: 0.65rem;
+            padding: 0.15rem 0.35rem;
+            border-radius: 100px;
+            margin-left: 0.35rem;
+            background: rgba(67,160,71,0.15);
+            color: var(--accent);
+        }
+
+        /* List Items */
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s;
+            min-height: 72px;
+        }
+        .list-item:last-child { border-bottom: none; }
+        .list-item:active { background: var(--card-hover); }
+        .list-item-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            color: white;
+        }
+        .list-item-content { flex: 1; min-width: 0; }
+        .list-item-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.15rem; }
+        .list-item-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .list-item-meta { text-align: right; flex-shrink: 0; }
+        .list-item-time { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-badge.new { background: rgba(30,136,229,0.15); color: var(--primary); }
+        .status-badge.preop { background: rgba(123,31,162,0.15); color: var(--purple); }
+        .status-badge.postop { background: rgba(0,137,123,0.15); color: var(--secondary); }
+        .status-badge.video { background: rgba(251,140,0,0.15); color: var(--warning); }
+        .status-badge.done { background: rgba(67,160,71,0.15); color: var(--accent); }
+
+        /* Travel Timeline */
+        .travel-day { margin-bottom: 1.25rem; }
+        .travel-day:last-child { margin-bottom: 0; }
+        .travel-day-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .travel-day-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.35rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .travel-day-date { font-size: 0.8rem; color: var(--text-muted); }
+        .travel-events {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-left: 1rem;
+            border-left: 2px solid var(--border);
+        }
+        .travel-event {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--darker);
+            border-radius: 0.5rem;
+        }
+        .travel-event-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .travel-event-icon.flight { background: rgba(30,136,229,0.15); color: var(--primary); }
+        .travel-event-icon.hotel { background: rgba(123,31,162,0.15); color: var(--purple); }
+        .travel-event-icon.transfer { background: rgba(251,140,0,0.15); color: var(--warning); }
+        .travel-event-icon.hospital { background: rgba(0,137,123,0.15); color: var(--secondary); }
+        .travel-event-icon.surgery { background: rgba(229,57,53,0.15); color: var(--danger); }
+        .travel-event-time { font-weight: 700; font-size: 0.85rem; min-width: 50px; }
+        .travel-event-content { flex: 1; min-width: 0; }
+        .travel-event-title { font-size: 0.85rem; font-weight: 500; }
+        .travel-event-location { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Followup Cards */
+        .followup-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .followup-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            position: relative;
+        }
+        .followup-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 0.75rem 0.75rem 0 0;
+        }
+        .followup-card.preop::before { background: var(--purple); }
+        .followup-card.postop::before { background: var(--danger); }
+        .followup-card.short::before { background: var(--warning); }
+        .followup-card.long::before { background: var(--accent); }
+        .followup-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .followup-card.preop .followup-icon { background: rgba(123,31,162,0.15); color: var(--purple); }
+        .followup-card.postop .followup-icon { background: rgba(229,57,53,0.15); color: var(--danger); }
+        .followup-card.short .followup-icon { background: rgba(251,140,0,0.15); color: var(--warning); }
+        .followup-card.long .followup-icon { background: rgba(67,160,71,0.15); color: var(--accent); }
+        .followup-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.15rem; }
+        .followup-period { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .followup-count { font-size: 1.5rem; font-weight: 800; }
+        .followup-label { font-size: 0.65rem; color: var(--text-muted); }
+
+        /* Hospital Cards */
+        .hospital-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+        .hospital-header {
+            padding: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .hospital-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .hospital-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.15rem; }
+        .hospital-location { font-size: 0.75rem; color: var(--text-muted); }
+        .hospital-body { padding: 1rem; }
+        .hospital-treatments {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.75rem;
+        }
+        .hospital-treatment {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            background: rgba(30,136,229,0.1);
+            color: var(--primary);
+            border-radius: 100px;
+        }
+        .hospital-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            text-align: center;
+        }
+        .hospital-stat-value { font-weight: 700; font-size: 1rem; color: var(--primary); }
+        .hospital-stat-label { font-size: 0.65rem; color: var(--text-muted); }
+
+        /* Patient Detail */
+        .patient-header {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .patient-header-top {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .patient-avatar-lg {
+            width: 60px;
+            height: 60px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+        .patient-info { flex: 1; min-width: 0; }
+        .patient-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .patient-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .patient-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .patient-meta-item i { color: var(--primary); font-size: 0.75rem; }
+        .patient-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .patient-actions .btn { flex: 1; }
+
+        /* Journey Progress */
+        .journey-container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+        .journey-progress {
+            display: flex;
+            min-width: 600px;
+            padding: 0.5rem 0;
+        }
+        .journey-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        .journey-step::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border);
+        }
+        .journey-step:first-child::before { left: 50%; }
+        .journey-step:last-child::before { right: 50%; }
+        .journey-step.completed::before { background: var(--accent); }
+        .journey-step.current::before { background: linear-gradient(90deg, var(--accent) 50%, var(--border) 50%); }
+        .journey-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--darker);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            position: relative;
+            z-index: 2;
+            font-size: 0.7rem;
+        }
+        .journey-step.completed .journey-dot {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        .journey-step.current .journey-dot {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(30,136,229,0.25);
+        }
+        .journey-label { font-size: 0.7rem; color: var(--text-muted); }
+        .journey-step.completed .journey-label,
+        .journey-step.current .journey-label { color: var(--text); font-weight: 500; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tab {
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        .info-item {
+            padding: 0.75rem;
+            background: var(--darker);
+            border-radius: 0.5rem;
+        }
+        .info-label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+        .info-value { font-size: 0.85rem; font-weight: 600; }
+
+        /* Bottom Nav (Mobile) */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--sidebar);
+            border-top: 1px solid var(--border);
+            padding-bottom: var(--safe-bottom);
+            z-index: 100;
+        }
+        .bottom-nav-inner {
+            display: flex;
+            height: 56px;
+        }
+        .bottom-nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+        }
+        .bottom-nav-item.active { color: var(--primary); }
+        .bottom-nav-item i { font-size: 1.1rem; }
+        .bottom-nav-item span { font-size: 0.6rem; font-weight: 500; }
+        .bottom-nav-item .badge {
+            position: absolute;
+            top: 4px;
+            right: calc(50% - 16px);
+            background: var(--danger);
+            color: white;
+            font-size: 0.5rem;
+            padding: 0.1rem 0.3rem;
+            border-radius: 100px;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .mobile-header { display: block; }
+            .bottom-nav { display: block; }
+            .content {
+                padding-top: calc(56px + 1rem + var(--safe-top));
+                padding-bottom: calc(56px + 1rem + var(--safe-bottom));
+            }
+            .topbar { display: none; }
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        @media (max-width: 480px) {
+            .patient-header-top { flex-direction: column; align-items: center; text-align: center; }
+            .patient-meta { justify-content: center; }
+            .patient-actions { flex-direction: column; }
+            .info-grid { grid-template-columns: 1fr; }
+            .hospital-stats { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <div class="mobile-header-inner">
+            <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+            <div class="mobile-logo">
+                <div class="mobile-logo-icon"><i class="fas fa-clinic-medical"></i></div>
+                <div class="mobile-logo-text">Uro<span>Health</span></div>
+            </div>
+            <div class="mobile-actions">
+                <button class="hamburger" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon"><i class="fas fa-clinic-medical"></i></div>
+            <div><div class="logo-text">Uro<span>Health</span></div></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Ana Menü</div>
+                <div class="nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i><span>Dashboard</span></div>
+                <div class="nav-item" data-page="patients"><i class="fas fa-users"></i><span>Hastalar</span><span class="badge">89</span></div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Medikal Turizm</div>
+                <div class="nav-item" data-page="travel"><i class="fas fa-plane"></i><span>Seyahat Yönetimi</span><span class="badge warning">5</span></div>
+                <div class="nav-item" data-page="hospitals"><i class="fas fa-hospital"></i><span>Hastaneler</span></div>
+                <div class="nav-item" data-page="followup"><i class="fas fa-clipboard-check"></i><span>Takip Protokolü</span><span class="badge accent">12</span></div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">İletişim</div>
+                <div class="nav-item" data-page="inbox"><i class="fas fa-inbox"></i><span>Gelen Kutusu</span><span class="badge danger">12</span></div>
+                <div class="nav-item" data-page="whatsapp"><i class="fab fa-whatsapp"></i><span>WhatsApp</span><span class="badge whatsapp">8</span></div>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">EÇ</div>
+                <div><div class="user-name">Elif Çetinkaya</div><div class="user-role">Klinik Koordinatörü</div></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-title" id="pageTitle">Dashboard</div>
+            <div class="topbar-right">
+                <button class="topbar-btn" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIconDesktop"></i></button>
+                <button class="topbar-btn"><i class="fas fa-bell"></i><span class="dot"></span></button>
+                <button class="topbar-btn"><i class="fas fa-plus"></i></button>
+            </div>
+        </header>
+        <div class="content" id="contentArea"></div>
+    </main>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <div class="bottom-nav-item active" data-page="dashboard"><i class="fas fa-home"></i><span>Ana Sayfa</span></div>
+            <div class="bottom-nav-item" data-page="patients"><i class="fas fa-users"></i><span>Hastalar</span></div>
+            <div class="bottom-nav-item" data-page="travel"><i class="fas fa-plane"></i><span>Seyahat</span><span class="badge">5</span></div>
+            <div class="bottom-nav-item" data-page="inbox"><i class="fas fa-inbox"></i><span>Mesajlar</span><span class="badge">12</span></div>
+            <div class="bottom-nav-item" onclick="toggleSidebar()"><i class="fas fa-ellipsis-h"></i><span>Daha Fazla</span></div>
+        </div>
+    </nav>
+
+    <script>
+    // Theme Toggle
+    function toggleTheme() {
+        const body = document.body;
+        const icons = document.querySelectorAll('#themeIcon, #themeIconDesktop');
+        if (body.getAttribute('data-theme') === 'light') {
+            body.removeAttribute('data-theme');
+            icons.forEach(i => i.className = 'fas fa-moon');
+        } else {
+            body.setAttribute('data-theme', 'light');
+            icons.forEach(i => i.className = 'fas fa-sun');
+        }
+    }
+
+    // Sidebar Toggle
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    // Data
+    const patients = [
+        { id: 'alexei', name: 'Alexei Petrov', country: '🇦🇿', countryName: 'Azerbaycan', treatment: 'HoLEP', hospital: 'Liv Hospital Ulus', status: 'preop', avatar: 'AP', color: 'linear-gradient(135deg, var(--primary), var(--secondary))', value: '€6,900', arrivalDate: '20.03.2025', surgeryDate: '21.03.2025', departureDate: '25.03.2025', hotel: 'Zorlu Center', flightIn: 'J2 8001 • 10:30', flightOut: 'J2 8002 • 18:45' },
+        { id: 'boris', name: 'Boris Ivanov', country: '🇷🇺', countryName: 'Rusya', treatment: 'Rezum', hospital: 'Liv Hospital Ulus', status: 'postop', avatar: 'BI', color: 'var(--secondary)', value: '€4,500', arrivalDate: '15.03.2025', surgeryDate: '16.03.2025' },
+        { id: 'hans', name: 'Hans Weber', country: '🇩🇪', countryName: 'Almanya', treatment: 'Robotik', hospital: 'Memorial Şişli', status: 'video', avatar: 'HW', color: 'var(--warning)', value: '€12,500', arrivalDate: '28.03.2025', surgeryDate: '29.03.2025' },
+        { id: 'sergei', name: 'Sergei Volkov', country: '🇷🇺', countryName: 'Rusya', treatment: 'HoLEP', hospital: 'Liv Hospital Ulus', status: 'done', avatar: 'SV', color: 'var(--accent)', value: '€6,900', surgeryDate: '11.03.2025' },
+        { id: 'ahmed', name: 'Ahmed Al-Rashid', country: '🇸🇦', countryName: 'S. Arabistan', treatment: 'MR Füzyon', hospital: 'Acıbadem', status: 'postop', avatar: 'AR', color: 'var(--purple)', value: '€3,200', surgeryDate: '17.03.2025' },
+        { id: 'michael', name: 'Michael Brown', country: '🇬🇧', countryName: 'İngiltere', treatment: 'HoLEP', hospital: '-', status: 'new', avatar: 'MB', color: 'var(--primary)', value: '€6,900' }
+    ];
+
+    const hospitals = [
+        { name: 'Liv Hospital Ulus', location: 'Beşiktaş', color: 'linear-gradient(135deg, var(--primary), var(--secondary))', treatments: ['HoLEP', 'ThuFLEP', 'Rezum', 'Robotik'], patients: 34, surgeries: 18, rating: 4.9 },
+        { name: 'Memorial Şişli', location: 'Şişli', color: 'linear-gradient(135deg, var(--secondary), var(--accent))', treatments: ['Robotik', 'Laparoskopi', 'MR Füzyon'], patients: 22, surgeries: 12, rating: 4.8 },
+        { name: 'Acıbadem Maslak', location: 'Sarıyer', color: 'linear-gradient(135deg, var(--purple), var(--pink))', treatments: ['HoLEP', 'Robotik', 'Shelase'], patients: 15, surgeries: 8, rating: 4.7 }
+    ];
+
+    const statusLabels = {
+        new: '<span class="status-badge new">Yeni</span>',
+        preop: '<span class="status-badge preop">Preop</span>',
+        postop: '<span class="status-badge postop">Postop</span>',
+        video: '<span class="status-badge video">Video</span>',
+        done: '<span class="status-badge done">Tamamlandı</span>'
+    };
+
+    // Renderers
+    function renderDashboard() {
+        return `
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-value">89</div><div class="stat-label">Toplam Hasta</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-plane-arrival"></i></div><div class="stat-value">5</div><div class="stat-label">Bu Hafta Geliş</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-procedures"></i></div><div class="stat-value">3</div><div class="stat-label">Bu Hafta Ameliyat</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-clipboard-check"></i></div><div class="stat-value">12</div><div class="stat-label">Bekleyen Takip</div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fas fa-plane-arrival" style="color:var(--primary);margin-right:0.4rem;"></i>Yaklaşan Gelişler</div></div>
+                ${patients.filter(p => p.arrivalDate).slice(0,4).map(p => `
+                    <div class="list-item" onclick="showPatientDetail('${p.id}')">
+                        <div class="list-item-avatar" style="background:${p.color}">${p.avatar}</div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${p.name} ${p.country}</div>
+                            <div class="list-item-subtitle">${p.treatment} • ${p.hospital}</div>
+                        </div>
+                        <div class="list-item-meta">
+                            <div class="list-item-time">${p.arrivalDate}</div>
+                            ${statusLabels[p.status]}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fas fa-clipboard-check" style="color:var(--accent);margin-right:0.4rem;"></i>Takip Bekleyenler</div></div>
+                ${patients.filter(p => p.status === 'postop').map(p => `
+                    <div class="list-item" onclick="showPatientDetail('${p.id}')">
+                        <div class="list-item-avatar" style="background:${p.color}">${p.avatar}</div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${p.name} ${p.country}</div>
+                            <div class="list-item-subtitle">${p.treatment} • Postop 1. Hafta</div>
+                        </div>
+                        <div class="list-item-meta">
+                            <button class="btn btn-sm btn-primary"><i class="fas fa-video"></i></button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function renderPatients() {
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Tüm Hastalar (${patients.length})</div>
+                    <button class="btn btn-sm btn-primary"><i class="fas fa-plus"></i></button>
+                </div>
+                ${patients.map(p => `
+                    <div class="list-item" onclick="showPatientDetail('${p.id}')">
+                        <div class="list-item-avatar" style="background:${p.color}">${p.avatar}</div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${p.name} ${p.country}</div>
+                            <div class="list-item-subtitle">${p.treatment} • ${p.hospital}</div>
+                        </div>
+                        <div class="list-item-meta">
+                            ${statusLabels[p.status]}
+                            <div class="list-item-time" style="margin-top:0.25rem;">${p.value}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function renderTravel() {
+        return `
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-plane-arrival"></i></div><div class="stat-value">5</div><div class="stat-label">Bu Hafta Geliş</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-hotel"></i></div><div class="stat-value">4</div><div class="stat-label">Aktif Konaklama</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-car"></i></div><div class="stat-value">8</div><div class="stat-label">Planlı Transfer</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-plane-departure"></i></div><div class="stat-value">3</div><div class="stat-label">Bu Hafta Dönüş</div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title">Örnek: Alexei Petrov</div><span class="status-badge preop">20-25 Mart</span></div>
+                <div class="card-body">
+                    <div class="travel-day">
+                        <div class="travel-day-header"><span class="travel-day-badge">GÜN 1</span><span class="travel-day-date">20 Mart (Geliş)</span></div>
+                        <div class="travel-events">
+                            <div class="travel-event"><div class="travel-event-icon flight"><i class="fas fa-plane-arrival"></i></div><div class="travel-event-time">10:30</div><div class="travel-event-content"><div class="travel-event-title">Bakü → İstanbul</div><div class="travel-event-location">J2 8001</div></div></div>
+                            <div class="travel-event"><div class="travel-event-icon transfer"><i class="fas fa-car"></i></div><div class="travel-event-time">11:30</div><div class="travel-event-content"><div class="travel-event-title">VIP Transfer</div><div class="travel-event-location">Havalimanı → Otel</div></div></div>
+                            <div class="travel-event"><div class="travel-event-icon hotel"><i class="fas fa-bed"></i></div><div class="travel-event-time">13:00</div><div class="travel-event-content"><div class="travel-event-title">Check-in</div><div class="travel-event-location">Zorlu Center</div></div></div>
+                            <div class="travel-event"><div class="travel-event-icon hospital"><i class="fas fa-stethoscope"></i></div><div class="travel-event-time">15:00</div><div class="travel-event-content"><div class="travel-event-title">Preop Muayene</div><div class="travel-event-location">Liv Hospital</div></div></div>
+                        </div>
+                    </div>
+                    <div class="travel-day">
+                        <div class="travel-day-header"><span class="travel-day-badge" style="background:var(--danger);">GÜN 2</span><span class="travel-day-date">21 Mart (Ameliyat)</span></div>
+                        <div class="travel-events">
+                            <div class="travel-event"><div class="travel-event-icon surgery"><i class="fas fa-procedures"></i></div><div class="travel-event-time">09:00</div><div class="travel-event-content"><div class="travel-event-title">HoLEP Ameliyatı</div><div class="travel-event-location">Liv Hospital • Dr. Sercan Yılmaz</div></div></div>
+                        </div>
+                    </div>
+                    <div class="travel-day">
+                        <div class="travel-day-header"><span class="travel-day-badge" style="background:var(--accent);">GÜN 5</span><span class="travel-day-date">25 Mart (Dönüş)</span></div>
+                        <div class="travel-events">
+                            <div class="travel-event"><div class="travel-event-icon flight"><i class="fas fa-plane-departure"></i></div><div class="travel-event-time">18:45</div><div class="travel-event-content"><div class="travel-event-title">İstanbul → Bakü</div><div class="travel-event-location">J2 8002</div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderHospitals() {
+        return `${hospitals.map(h => `
+            <div class="hospital-card">
+                <div class="hospital-header">
+                    <div class="hospital-logo" style="background:${h.color}">🏥</div>
+                    <div><div class="hospital-name">${h.name}</div><div class="hospital-location"><i class="fas fa-map-marker-alt"></i> ${h.location}</div></div>
+                </div>
+                <div class="hospital-body">
+                    <div class="hospital-treatments">${h.treatments.map(t => `<span class="hospital-treatment">${t}</span>`).join('')}</div>
+                    <div class="hospital-stats">
+                        <div><div class="hospital-stat-value">${h.patients}</div><div class="hospital-stat-label">Hasta</div></div>
+                        <div><div class="hospital-stat-value">${h.surgeries}</div><div class="hospital-stat-label">Ameliyat</div></div>
+                        <div><div class="hospital-stat-value">${h.rating}</div><div class="hospital-stat-label">Puan</div></div>
+                    </div>
+                </div>
+            </div>
+        `).join('')}`;
+    }
+
+    function renderFollowup() {
+        return `
+            <div class="followup-grid">
+                <div class="followup-card preop"><div class="followup-icon"><i class="fas fa-clipboard-list"></i></div><div class="followup-title">Preop</div><div class="followup-period">Ameliyat Öncesi</div><div class="followup-count">3</div><div class="followup-label">Bekleyen</div></div>
+                <div class="followup-card postop"><div class="followup-icon"><i class="fas fa-heartbeat"></i></div><div class="followup-title">Yakın Postop</div><div class="followup-period">1-7 Gün</div><div class="followup-count">2</div><div class="followup-label">Aktif</div></div>
+                <div class="followup-card short"><div class="followup-icon"><i class="fas fa-video"></i></div><div class="followup-title">Orta Dönem</div><div class="followup-period">1-4 Hafta</div><div class="followup-count">5</div><div class="followup-label">Video Takip</div></div>
+                <div class="followup-card long"><div class="followup-icon"><i class="fas fa-calendar-check"></i></div><div class="followup-title">Uzak Dönem</div><div class="followup-period">3-12 Ay</div><div class="followup-count">8</div><div class="followup-label">Planlı</div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title">Yaklaşan Takipler</div></div>
+                ${patients.filter(p => p.status === 'postop' || p.status === 'done').map(p => `
+                    <div class="list-item">
+                        <div class="list-item-avatar" style="background:${p.color}">${p.avatar}</div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${p.name} ${p.country}</div>
+                            <div class="list-item-subtitle">${p.treatment} • ${p.status === 'postop' ? '1. Hafta' : '3. Ay'}</div>
+                        </div>
+                        <div class="list-item-meta">
+                            <button class="btn btn-sm btn-primary"><i class="fas fa-video"></i></button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function renderInbox() {
+        const messages = [
+            { sender: 'Michael Brown', flag: '🇬🇧', subject: 'HoLEP Inquiry', time: '3 dk', unread: true },
+            { sender: 'Olga Petrova', flag: '🇷🇺', subject: 'Shelase fiyat', time: '1 saat', unread: true },
+            { sender: 'Hans Weber', flag: '🇩🇪', subject: 'Re: Robotik', time: '4 saat', unread: false }
+        ];
+        return `
+            <div class="card">
+                <div class="card-header"><div class="card-title">Gelen Kutusu</div><span style="color:var(--danger);font-size:0.75rem;font-weight:600;">2 okunmamış</span></div>
+                ${messages.map(m => `
+                    <div class="list-item" style="${m.unread ? 'background:rgba(30,136,229,0.05);' : ''}">
+                        <div class="list-item-avatar" style="background:var(--primary)">${m.sender.split(' ').map(n => n[0]).join('')}</div>
+                        <div class="list-item-content">
+                            <div class="list-item-title" style="${m.unread ? 'font-weight:700;' : ''}">${m.sender} ${m.flag}</div>
+                            <div class="list-item-subtitle">${m.subject}</div>
+                        </div>
+                        <div class="list-item-meta"><div class="list-item-time">${m.time}</div></div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function renderWhatsApp() {
+        const contacts = [
+            { name: 'Alexei Petrov', flag: '🇦🇿', lastMsg: 'Görüşmeyi bekliyorum', time: '10:30', unread: 2, color: 'linear-gradient(135deg, var(--primary), var(--secondary))' },
+            { name: 'Boris Ivanov', flag: '🇷🇺', lastMsg: 'Спасибо!', time: '09:45', unread: 0, color: 'var(--secondary)' },
+            { name: 'Hans Weber', flag: '🇩🇪', lastMsg: 'Danke!', time: 'Dün', unread: 0, color: 'var(--warning)' }
+        ];
+        return `
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fab fa-whatsapp" style="color:var(--whatsapp);margin-right:0.4rem;"></i>WhatsApp</div></div>
+                ${contacts.map(c => `
+                    <div class="list-item">
+                        <div class="list-item-avatar" style="background:${c.color}">${c.name.split(' ').map(n => n[0]).join('')}</div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${c.name} ${c.flag}</div>
+                            <div class="list-item-subtitle">${c.lastMsg}</div>
+                        </div>
+                        <div class="list-item-meta">
+                            <div class="list-item-time">${c.time}</div>
+                            ${c.unread > 0 ? `<span style="background:var(--whatsapp);color:white;font-size:0.6rem;padding:0.15rem 0.4rem;border-radius:100px;margin-top:0.25rem;display:inline-block;">${c.unread}</span>` : ''}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function showPatientDetail(id) {
+        const p = patients.find(x => x.id === id) || patients[0];
+        const journeySteps = ['Lead', 'Değerlendirme', 'Seyahat', 'Preop', 'Ameliyat', 'Postop', 'Takip'];
+        const currentIndex = p.status === 'new' ? 0 : p.status === 'video' ? 1 : p.status === 'preop' ? 3 : p.status === 'postop' ? 5 : 6;
+        
+        document.getElementById('contentArea').innerHTML = `
+            <div class="patient-header">
+                <div class="patient-header-top">
+                    <div class="patient-avatar-lg" style="background:${p.color}">${p.avatar}</div>
+                    <div class="patient-info">
+                        <div class="patient-name">${p.name} ${statusLabels[p.status]}</div>
+                        <div class="patient-meta">
+                            <div class="patient-meta-item"><i class="fas fa-flag"></i> ${p.country} ${p.countryName}</div>
+                            <div class="patient-meta-item"><i class="fas fa-procedures"></i> ${p.treatment}</div>
+                            <div class="patient-meta-item"><i class="fas fa-hospital"></i> ${p.hospital}</div>
+                            <div class="patient-meta-item"><i class="fas fa-euro-sign"></i> ${p.value}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="patient-actions">
+                    <button class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                    <button class="btn btn-primary"><i class="fas fa-video"></i> Video</button>
+                </div>
+            </div>
+
+            <div class="journey-container">
+                <div class="journey-progress">
+                    ${journeySteps.map((s, i) => `
+                        <div class="journey-step ${i < currentIndex ? 'completed' : ''} ${i === currentIndex ? 'current' : ''}">
+                            <div class="journey-dot"><i class="fas fa-check"></i></div>
+                            <div class="journey-label">${s}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="travel">Seyahat</div>
+                <div class="tab" data-tab="medical">Tıbbi</div>
+                <div class="tab" data-tab="followup">Takip</div>
+            </div>
+
+            <div class="tab-content active" id="tab-travel">
+                <div class="card">
+                    <div class="card-header"><div class="card-title"><i class="fas fa-plane" style="color:var(--primary);margin-right:0.4rem;"></i>Uçuş</div></div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item"><div class="info-label">Geliş</div><div class="info-value">${p.flightIn || '-'}</div></div>
+                            <div class="info-item"><div class="info-label">Geliş Tarihi</div><div class="info-value">${p.arrivalDate || '-'}</div></div>
+                            <div class="info-item"><div class="info-label">Dönüş</div><div class="info-value">${p.flightOut || '-'}</div></div>
+                            <div class="info-item"><div class="info-label">Dönüş Tarihi</div><div class="info-value">${p.departureDate || '-'}</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title"><i class="fas fa-hotel" style="color:var(--purple);margin-right:0.4rem;"></i>Konaklama</div></div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item"><div class="info-label">Otel</div><div class="info-value">${p.hotel || '-'}</div></div>
+                            <div class="info-item"><div class="info-label">Ameliyat</div><div class="info-value">${p.surgeryDate || '-'}</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-medical">
+                <div class="card">
+                    <div class="card-header"><div class="card-title">Tıbbi Bilgiler</div></div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item"><div class="info-label">Tedavi</div><div class="info-value">${p.treatment}</div></div>
+                            <div class="info-item"><div class="info-label">Hastane</div><div class="info-value">${p.hospital}</div></div>
+                            <div class="info-item"><div class="info-label">PSA</div><div class="info-value">4.2 ng/mL</div></div>
+                            <div class="info-item"><div class="info-label">Prostat</div><div class="info-value">85 cc</div></div>
+                            <div class="info-item"><div class="info-label">IPSS</div><div class="info-value">24/35</div></div>
+                            <div class="info-item"><div class="info-label">Qmax</div><div class="info-value">8 ml/sn</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-followup">
+                <div class="card">
+                    <div class="card-header"><div class="card-title">Takip Takvimi</div></div>
+                    <div class="list-item"><div class="list-item-avatar" style="background:rgba(67,160,71,0.15);color:var(--accent);"><i class="fas fa-check"></i></div><div class="list-item-content"><div class="list-item-title">Taburculuk</div><div class="list-item-subtitle">Sonda çıkarıldı</div></div><div class="list-item-meta"><span class="status-badge done">Tamamlandı</span></div></div>
+                    <div class="list-item"><div class="list-item-avatar" style="background:rgba(251,140,0,0.15);color:var(--warning);"><i class="fas fa-video"></i></div><div class="list-item-content"><div class="list-item-title">1. Hafta Kontrolü</div><div class="list-item-subtitle">Video takip</div></div><div class="list-item-meta"><span class="status-badge video">Bekliyor</span></div></div>
+                    <div class="list-item"><div class="list-item-avatar" style="background:rgba(30,136,229,0.15);color:var(--primary);"><i class="fas fa-calendar"></i></div><div class="list-item-content"><div class="list-item-title">3. Ay Kontrolü</div><div class="list-item-subtitle">PSA, Qmax</div></div><div class="list-item-meta"><span class="status-badge new">Planlı</span></div></div>
+                </div>
+            </div>
+        `;
+        initTabs();
+        if (window.innerWidth < 1024) toggleSidebar();
+    }
+
+    // Routing
+    const pages = {
+        'dashboard': { title: 'Dashboard', render: renderDashboard },
+        'patients': { title: 'Hastalar', render: renderPatients },
+        'travel': { title: 'Seyahat', render: renderTravel },
+        'hospitals': { title: 'Hastaneler', render: renderHospitals },
+        'followup': { title: 'Takip', render: renderFollowup },
+        'inbox': { title: 'Gelen Kutusu', render: renderInbox },
+        'whatsapp': { title: 'WhatsApp', render: renderWhatsApp }
+    };
+
+    function navigateTo(page) {
+        document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(n => n.classList.remove('active'));
+        document.querySelectorAll(`[data-page="${page}"]`).forEach(n => n.classList.add('active'));
+        document.getElementById('pageTitle').textContent = pages[page]?.title || 'Dashboard';
+        document.getElementById('contentArea').innerHTML = pages[page]?.render() || renderDashboard();
+        if (window.innerWidth < 1024 && document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+    }
+
+    function initTabs() {
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.dataset.tab;
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tabId)?.classList.add('active');
+            });
+        });
+    }
+
+    // Init
+    document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(item => {
+        if (item.dataset.page) item.addEventListener('click', () => navigateTo(item.dataset.page));
+    });
+    navigateTo('dashboard');
+    </script>
+</body>
+</html>
